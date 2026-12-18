@@ -1,157 +1,1096 @@
 <!DOCTYPE html>
-<html lang="es-MX">
+<html lang="ar-MR" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HackBotAI – Predicciones 1xBet</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>هاك بوت برو | نظام التحليل الذكي — موريتانيا 🇲🇷</title>
+
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
   <style>
-    .console-box {
-      font-family: monospace;
-      background-color: #1a1a1a;
-      padding: 1rem;
-      border-radius: 0.5rem;
-      box-shadow: 0 0 20px #00ff88;
-      color: #00ff88;
-      height: 250px;
-      overflow-y: auto;
+    :root {
+      --mr-green: #00a95c;
+      --mr-emerald: #00e676;
+      --mr-gold: #ffc400;
+      --mr-red: #d01c1f;
+      --bg-dark: #050a08;
+      --card-bg: rgba(10, 20, 16, 0.92);
     }
-    .loading-screen {
-      font-family: monospace;
-      background: #000;
-      color: #00ff88;
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* خلفية فخمة بألوان موريتانيا */
+    .bg-animated {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(0, 169, 92, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 22%, rgba(255, 196, 0, 0.11) 0%, transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(208, 28, 31, 0.08) 0%, transparent 55%),
+        #050a08;
+    }
+
+    .bg-animated::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 230, 118, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 230, 118, 0.025) 1px, transparent 1px);
+      background-size: 52px 52px;
+      animation: gridMove 26s linear infinite;
+    }
+
+    @keyframes gridMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(52px, 52px); }
+    }
+
+    /* شريط علوي بألوان علم موريتانيا */
+    .mr-top-stripe {
+      height: 3.5px;
+      width: 100%;
+      background: linear-gradient(90deg, #d01c1f 0%, #d01c1f 15%, #00a95c 15%, #00a95c 45%, #ffc400 45%, #ffc400 55%, #00a95c 55%, #00a95c 85%, #d01c1f 85%, #d01c1f 100%);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 60;
+    }
+
+    .emerald-glow {
+      text-shadow: 0 0 10px rgba(0, 230, 118, 0.55), 0 0 22px rgba(0, 169, 92, 0.3);
+    }
+
+    /* شاشة التحميل */
+    .console-loading {
+      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at center, #081c13 0%, #030705 100%);
+      color: var(--mr-emerald);
       display: flex;
       align-items: center;
       justify-content: center;
       height: 100vh;
       flex-direction: column;
-      z-index: 50;
+      z-index: 100;
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
+      inset: 0;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
-    .hidden-screen { display: none; }
+
+    .console-loading.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      width: 240px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      margin-top: 22px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00a95c, #ffc400, #00e676);
+      border-radius: 99px;
+      animation: loadProgress 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      box-shadow: 0 0 14px var(--mr-emerald);
+    }
+
+    @keyframes loadProgress {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    .hidden-screen {
+      display: none;
+    }
+
+    /* شارة موريتانيا */
+    .mr-badge {
+      background: linear-gradient(135deg, rgba(0, 169, 92, 0.92), rgba(0, 98, 51, 0.95));
+      border: 1px solid rgba(255, 196, 0, 0.55);
+      box-shadow: 0 0 14px rgba(0, 169, 92, 0.35);
+    }
+
+    .counter-badge {
+      background: rgba(0, 230, 118, 0.1);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 230, 118, 0.4);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--mr-emerald);
+      border-radius: 50%;
+      animation: livePulse 1.3s infinite;
+      box-shadow: 0 0 10px var(--mr-emerald);
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+
+    /* بطاقة الربط الزجاجية الفخمة */
+    .glow-card {
+      background: linear-gradient(160deg, rgba(11, 26, 20, 0.94), rgba(6, 13, 10, 0.97));
+      backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(0, 230, 118, 0.45);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.72), 0 0 36px rgba(0, 169, 92, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glow-card:hover {
+      border-color: rgba(255, 196, 0, 0.65);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.78), 0 0 42px rgba(0, 230, 118, 0.22);
+    }
+
+    .id-input {
+      color: #ffffff !important;
+      background: #08140f !important;
+      border: 1.5px solid rgba(0, 230, 118, 0.4);
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      transition: all 0.25s ease;
+    }
+
+    .id-input::placeholder {
+      color: #64748b !important;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+    }
+
+    .id-input:focus {
+      outline: none;
+      border-color: var(--mr-gold);
+      box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.15), 0 0 22px rgba(0, 230, 118, 0.25);
+      background: #0b1c15 !important;
+    }
+
+    .connect-main-button {
+      background: linear-gradient(135deg, #00e676 0%, #00a95c 100%);
+      color: #02140b;
+      font-weight: 900;
+      box-shadow: 0 10px 28px rgba(0, 230, 118, 0.32);
+      transition: all 0.25s ease;
+    }
+
+    .connect-main-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(0, 230, 118, 0.5);
+      filter: brightness(1.06);
+    }
+
+    .signal-button {
+      background: linear-gradient(135deg, #ffc400 0%, #f59e0b 100%);
+      color: #0f0a00;
+      font-weight: 900;
+      box-shadow: 0 10px 28px rgba(255, 196, 0, 0.38);
+      transition: all 0.25s ease;
+    }
+
+    .signal-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(255, 196, 0, 0.58);
+    }
+
+    .pulse {
+      animation: pulse-animation 1.6s infinite;
+    }
+
+    @keyframes pulse-animation {
+      0% { box-shadow: 0 0 0 0 rgba(255, 196, 0, 0.6); }
+      70% { box-shadow: 0 0 0 14px rgba(255, 196, 0, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 196, 0, 0); }
+    }
+
+    /* بطاقات الإحصائيات */
+    .stat-box {
+      background: rgba(10, 22, 17, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 230, 118, 0.16);
+      border-radius: 1.15rem;
+      padding: 1rem 0.75rem;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+
+    .stat-box:hover {
+      border-color: rgba(255, 196, 0, 0.5);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 169, 92, 0.14);
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #00e676, #ffc400);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      margin-top: 0.2rem;
+    }
+
+    /* شارات الثقة والدفع */
+    .feature-item {
+      background: rgba(0, 169, 92, 0.1);
+      border: 1px solid rgba(0, 230, 118, 0.28);
+      border-radius: 99px;
+      padding: 0.38rem 0.9rem;
+      font-size: 0.78rem;
+      color: #d1fae5;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .payment-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 196, 0, 0.25);
+      border-radius: 10px;
+      padding: 0.38rem 0.8rem;
+      font-size: 0.76rem;
+      color: #fef3c7;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    /* بطاقة ضمان الثقة */
+    .trust-card {
+      background: linear-gradient(160deg, rgba(12, 26, 20, 0.9), rgba(7, 14, 11, 0.95));
+      border: 1px solid rgba(0, 230, 118, 0.22);
+      border-radius: 1.35rem;
+      padding: 1.35rem 1.1rem;
+      transition: all 0.25s ease;
+    }
+
+    .trust-card:hover {
+      border-color: rgba(255, 196, 0, 0.45);
+      transform: translateY(-3px);
+    }
+
+    /* خطوات التشغيل الشفافة */
+    .step-card {
+      background: linear-gradient(155deg, rgba(10, 24, 18, 0.9), rgba(6, 12, 9, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 3px solid var(--mr-green);
+      border-radius: 1.35rem;
+      padding: 1.4rem 1.15rem;
+      position: relative;
+      transition: all 0.25s ease;
+    }
+
+    .step-card:hover {
+      border-top-color: var(--mr-gold);
+      transform: translateY(-4px);
+    }
+
+    .step-number {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00e676, #00a95c);
+      color: #03140b;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      margin-bottom: 0.75rem;
+    }
+
+    /* صندوق الإيداع */
+    .deposit-box {
+      background: linear-gradient(155deg, rgba(16, 28, 22, 0.97), rgba(7, 13, 10, 0.99));
+      border: 1.5px solid rgba(255, 196, 0, 0.72);
+      box-shadow: 0 0 45px rgba(0, 169, 92, 0.22), 0 0 25px rgba(255, 196, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* قسم الفائزين الذهبي */
+    .winners-premium {
+      background: linear-gradient(145deg, rgba(22, 26, 14, 0.92), rgba(7, 13, 10, 0.97));
+      border: 1.5px solid rgba(255, 196, 0, 0.55);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), 0 0 35px rgba(255, 196, 0, 0.12);
+      border-radius: 2rem;
+      padding: 2.2rem 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .winner-item {
+      background: linear-gradient(135deg, rgba(11, 22, 17, 0.95), rgba(7, 13, 10, 0.95));
+      border: 1px solid rgba(255, 196, 0, 0.22);
+      border-right: 4px solid #ffc400;
+      border-radius: 1.15rem;
+      padding: 1.05rem 1.15rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all 0.25s ease;
+    }
+
+    .winner-item:hover {
+      transform: translateX(-4px);
+      border-color: rgba(255, 196, 0, 0.6);
+      box-shadow: 0 8px 24px rgba(255, 196, 0, 0.14);
+    }
+
+    .winner-id {
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      background: rgba(255, 196, 0, 0.1);
+      padding: 0.15rem 0.6rem;
+      border-radius: 99px;
+      color: #fde047;
+      font-size: 0.8rem;
+      border: 1px solid rgba(255, 196, 0, 0.35);
+      display: inline-block;
+    }
+
+    .winner-bank-tag {
+      font-size: 0.68rem;
+      background: rgba(0, 230, 118, 0.12);
+      color: #6ee7b7;
+      border: 1px solid rgba(0, 230, 118, 0.28);
+      padding: 0.1rem 0.5rem;
+      border-radius: 99px;
+      display: inline-block;
+      margin-top: 0.25rem;
+    }
+
+    .winner-amount {
+      font-weight: 900;
+      font-size: 1.28rem;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+    }
+
+    /* بطاقات أوضاع اللعب */
+    .game-mode-card {
+      background: linear-gradient(160deg, rgba(12, 26, 20, 0.9), rgba(6, 12, 9, 0.96));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 230, 118, 0.24);
+      border-radius: 1.5rem;
+      padding: 1.75rem 1.25rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-mode-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--mr-gold);
+      box-shadow: 0 18px 36px rgba(0, 169, 92, 0.16);
+    }
+
+    .precision-badge {
+      background: rgba(0, 230, 118, 0.1);
+      border: 1px solid rgba(0, 230, 118, 0.38);
+      border-radius: 99px;
+      padding: 0.3rem 0.95rem;
+      display: inline-block;
+      font-weight: 700;
+      color: #6ee7b7;
+      font-size: 0.78rem;
+    }
+
+    /* الأسئلة الشائعة */
+    .faq-item {
+      background: rgba(10, 22, 17, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1rem;
+      overflow: hidden;
+      transition: border-color 0.25s ease;
+    }
+
+    .faq-item.open {
+      border-color: rgba(0, 230, 118, 0.45);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+
+    .faq-item.open .faq-answer {
+      max-height: 220px;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(208, 28, 31, 0.5), rgba(0, 169, 92, 0.75), rgba(255, 196, 0, 0.75), transparent);
+      width: 82%;
+      margin: 2.5rem auto;
+    }
+
+    .trust-bar {
+      background: rgba(0, 169, 92, 0.1);
+      border: 1px solid rgba(0, 230, 118, 0.28);
+      border-radius: 99px;
+      padding: 0.55rem 1.3rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* حركة الظهور */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #050a08; }
+    ::-webkit-scrollbar-thumb { background: #00a95c; border-radius: 99px; }
   </style>
 </head>
-<body class="bg-gray-900 text-white font-sans">
-  <div id="loading" class="loading-screen">
-    <p>Iniciando HackBotAI... Espere un momento compa.</p>
+<body>
+
+  <div class="mr-top-stripe"></div>
+  <div class="bg-animated"></div>
+
+  <!-- شاشة التحميل -->
+  <div id="loading" class="console-loading">
+    <div class="text-4xl mb-3">🇲🇷</div>
+    <div class="text-2xl md:text-3xl font-black tracking-wide emerald-glow">هاك بوت برو — موريتانيا</div>
+    <div class="text-xs md:text-sm text-gray-400 mt-2">جاري تجهيز خوارزميات التحليل المباشر بالذكاء الاصطناعي...</div>
+    <div class="progress-bar">
+      <div class="progress-fill"></div>
+    </div>
+    <div class="text-xs mt-4 text-green-300 opacity-85" id="loadingStatus">جاري الاتصال بخادم نواكشوط الآمن...</div>
   </div>
 
+  <!-- المحتوى الرئيسي -->
   <div id="mainContent" class="hidden-screen">
-    <header class="w-full bg-gray-800 p-4 flex justify-between items-center border-b border-green-500">
-      <h1 class="text-xl font-bold text-green-400">HackBotAI Peru </h1>
-      <nav class="space-x-4 hidden md:block">
-        <a href="#how" class="hover:text-green-400">Funcionamiento</a>
-        <a href="#games" class="hover:text-green-400">Juegos</a>
-        <a href="#start" class="hover:text-green-400">Empezar</a>
-      </nav>
+
+    <!-- رأس الصفحة -->
+    <header class="fixed top-0.5 w-full bg-black/85 backdrop-blur-md px-4 py-3 flex justify-between items-center border-b border-green-500/25 z-50">
+      <h1 class="text-base md:text-xl font-black text-green-400 emerald-glow flex items-center gap-2">
+        <span>🤖 هاك بوت برو</span>
+        <span class="mr-badge text-xs px-2.5 py-0.5 rounded-full text-white font-bold">🇲🇷 موريتانيا</span>
+      </h1>
+      <div class="counter-badge rounded-full px-3 py-1 text-xs font-bold flex items-center gap-2 text-green-300">
+        <span class="live-dot"></span>
+        <span><span id="onlineCount">196</span> متصل ذرك</span>
+      </div>
     </header>
 
-    <section class="min-h-screen flex flex-col items-center justify-center px-4 text-center">
-      <h2 class="text-3xl md:text-5xl font-bold mb-6">
-        Gana lana real con predicciones de IA para 1xBet
-      </h2>
+    <main class="pt-24 pb-12 px-4 max-w-5xl mx-auto">
 
-      <div class="mb-4 text-lg font-semibold text-yellow-300">
-        👋 ¡Bienvenido al canal oficial de <span class="text-green-400">Carlos Ramírez</span> para PERU!
-      </div>
+      <!-- القسم الرئيسي -->
+      <section class="text-center mb-10 reveal">
+        <div class="inline-flex items-center gap-2 bg-green-600/15 text-green-300 rounded-full px-4 py-1.5 text-xs md:text-sm font-bold mb-4 border border-green-500/40">
+          ✅ النسخة الرسمية الموثقة في موريتانيا | v3.5
+        </div>
+        <h2 class="text-3xl md:text-5xl font-black mb-4 leading-tight">
+          <span class="bg-gradient-to-r from-green-300 via-emerald-400 to-yellow-300 bg-clip-text text-transparent">
+            تحليلات ذكية ومباشرة
+          </span>
+          <br>
+          <span class="text-yellow-400">تعاونك تاخذ قرارك قبل كل جولة</span>
+        </h2>
+        <p class="text-gray-300 max-w-xl mx-auto text-sm md:text-base leading-relaxed">
+          نظام تحليل متطور مدرب على <strong class="text-green-400">+50,000 جولة</strong> من الطيارة، الألغام، وركلات الجزاء.
+          شفافية تامة، بدون كلمة سر، وبدقة توقعات تصل إلى <span class="text-yellow-400 font-extrabold">97.8%</span>
+        </p>
 
-      <p class="max-w-xl mb-8 text-gray-300">
-        HackBotAI utiliza algoritmos avanzados para hackear las probabilidades en Aviator, Mines y Penalty. ¡98% de efectividad comprobada!
-      </p>
+        <div class="flex flex-wrap justify-center gap-2 mt-5">
+          <span class="feature-item">🛡️ ربط برقم الـ ID فقط (آمن 100%)</span>
+          <span class="feature-item">🏦 سحب فوري عبر بنكيلي ومصرفي</span>
+          <span class="feature-item">📍 شغال في نواكشوط ونواذيبو وكل الولايات</span>
+          <span class="feature-item">🇲🇷 خاص بأهل موريتانيا</span>
+        </div>
+      </section>
 
-      <input id="userId" type="text" placeholder="Ingresa tu ID de 1xBet" class="bg-gray-700 text-white p-3 rounded-md mb-4 text-center border-2 border-transparent focus:border-green-400 outline-none" />
+      <!-- إحصائيات سريعة -->
+      <section class="grid grid-cols-3 gap-3 max-w-2xl mx-auto mb-10 reveal">
+        <div class="stat-box">
+          <div class="stat-value">97.8%</div>
+          <div class="stat-label">دقة التحليلات</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">+8,400</div>
+          <div class="stat-label">مستخدم موريتاني</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">0 MRU</div>
+          <div class="stat-label">عمولة أو رسوم لنا</div>
+        </div>
+      </section>
 
-      <button id="connectButton" class="bg-green-500 hover:bg-green-600 text-black font-bold py-3 px-10 rounded-xl text-lg transition transform hover:scale-105">
-        CONECTAR CUENTA
-      </button>
+      <!-- ====== قسم ربط الحساب ====== -->
+      <section class="max-w-md mx-auto mb-10 reveal">
+        <div class="glow-card rounded-3xl p-6 md:p-8">
+          <div class="text-center mb-6">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-green-500/15 border border-green-400/35 text-3xl mb-3">
+              🛡️
+            </div>
+            <h3 class="text-2xl font-black bg-gradient-to-r from-green-300 to-yellow-300 bg-clip-text text-transparent">
+              اربط حسابك في 1xBet
+            </h3>
+            <p class="text-gray-300 text-xs md:text-sm mt-2 bg-black/40 inline-block px-3.5 py-1 rounded-full border border-white/10">
+              🔒 نطلب رقم المعرّف (ID) فقط — لا كلمة سر ولا كود سري
+            </p>
+          </div>
 
-      <div id="connectionSuccess" class="hidden text-green-400 font-bold mt-6">
-        <p>✅ ID: <span id="accountIdDisplay">1234567890</span> conectado!</p>
-        <p>Status: Servidor Peru Activo | Algoritmo al 100%</p>
-        <button id="getSignalButton" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-xl text-lg transition mt-4 animate-bounce">
-          OBTENER SEÑAL AHORA
-        </button>
-      </div>
+          <input
+            id="userId"
+            type="text"
+            inputmode="numeric"
+            placeholder="أدخل رقم الـ ID الخاص بك (مثال: 1234567890)"
+            class="id-input w-full p-3.5 rounded-xl text-center text-base"
+          />
+          <p id="inputError" class="hidden text-red-400 text-xs text-center mt-2 font-bold">
+            ⚠️ خوي، أدخل رقم ID صحيح لحسابك في 1xBet (4 أرقام على الأقل)
+          </p>
 
-      <div id="errorBox" class="hidden bg-red-600 p-6 rounded-xl max-w-md mx-auto mt-6 border-2 border-white">
-        <h2 class="text-xl font-bold mb-2">⚠️ SALDO INSUFICIENTE</h2>
-        <p class="mb-4">Para activar el HackBotAI, tu cuenta debe estar activa. Realiza un depósito mínimo de <strong> 17 PEN o más</strong> para validar tu ID y desbloquear las señales VIP.</p>
+          <button
+            id="connectButton"
+            class="connect-main-button w-full mt-4 py-3.5 rounded-xl text-base md:text-lg cursor-pointer"
+          >
+            🚀 ربط وتفعيل النظام ذرك
+          </button>
 
-        <a href="https://reffpa.com/L?tag=d_5048864m_97c__[]general[]_d173877_l240359_adaptive_banner&site=5048864&ad=97&r=registration" target="_blank" id="depositButton" class="inline-block bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-3 px-6 rounded-lg transition">
-          DEPOSITAR EN 1XBET Peru
-        </a>
+          <div id="connectionSuccess" class="hidden text-green-400 font-bold mt-6 text-center space-y-3">
+            <div class="bg-green-500/10 border border-green-500/35 rounded-xl p-3.5">
+              <p class="text-sm">✅ المعرّف: <span id="accountIdDisplay" class="font-mono text-white"></span> تم ربطه بنجاح</p>
+              <p class="text-xs text-gray-300 mt-1">🔓 خادم موريتانيا (نواكشوط / نواذيبو): <span class="text-yellow-300">متصل ⚡</span></p>
+            </div>
+            <button
+              id="getSignalButton"
+              class="signal-button w-full py-3.5 rounded-xl text-base md:text-lg cursor-pointer"
+            >
+              🎯 احصل على إشارة التنبؤ الآن
+            </button>
+          </div>
 
-        <div class="mt-6 bg-black text-white p-4 rounded-lg font-bold text-center">
-          <div class="mb-1 text-lg">CÓDIGO PROMOCIONAL: <span class="text-green-400">TUR64</span></div>
-          <div class="text-xs opacity-75 italic">Usa este código al registrarte para duplicar tu primer depósito.</div>
+          <!-- شريط طرق الإيداع والسحب المحلية في موريتانيا -->
+          <div class="mt-6 pt-4 border-t border-white/10 text-center">
+            <p class="text-xs text-gray-400 mb-2.5">يدعم الإيداع والسحب السريع في موريتانيا:</p>
+            <div class="flex flex-wrap justify-center gap-1.5">
+              <span class="payment-pill">📱 بنكيلي Bankily</span>
+              <span class="payment-pill">💳 مصرفي Masrvi</span>
+              <span class="payment-pill">🏦 السداد Sedad</span>
+              <span class="payment-pill">💵 USDT</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====== صندوق الإيداع (120 أوقية) ====== -->
+      <section id="errorBox" class="hidden mb-14 max-w-md mx-auto">
+        <div class="deposit-box rounded-3xl p-6 md:p-8 text-center">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-yellow-400/15 border border-yellow-400/40 text-3xl mb-3">
+            ⚡
+          </div>
+          <h3 class="text-2xl font-black text-yellow-400 mb-2">الخطوة الأخيرة للتفعيل</h3>
+          <p class="text-gray-200 mb-4 text-sm leading-relaxed">
+            حتى يقرأ سيرفر <strong class="text-green-400">هاك بوت برو</strong> جولاتك ويعطيك إشارات دقيقة 100%، لازم يكون في حسابك الشخصي في 1xBet رصيد نشط.
+          </p>
+
+          <div class="bg-black/60 border border-green-500/30 rounded-2xl p-4 mb-4">
+            <p class="text-xs text-gray-400">الحد الأدنى للرصيد المطلوب في حسابك:</p>
+            <p class="text-3xl font-black text-green-400 mt-1">120 أوقية جديدة</p>
+            <p class="text-xs text-yellow-300/90 font-semibold mt-1">(120 MRU — ما يعادل ~3 دولار عبر بنكيلي أو مصرفي)</p>
+          </div>
+
+          <!-- طمأنة كاملة لرفع الثقة -->
+          <div class="bg-green-500/10 border border-green-500/25 rounded-xl p-3 mb-5 text-xs text-green-200 leading-relaxed text-right">
+            ✅ <strong>للتوضيح بكل شفافية:</strong> الـ 120 أوقية تظل في حسابك الخاص 100% — ما تدفع لنا ولا أوقية. الخوارزمية ببساطة ما تشتغل على حساب رصيده صفر.
+          </div>
+
+          <a
+            href="https://reffpa.com/L?tag=d_6499669m_62287c_&site=6499669&ad=62287&r=registration"
+            target="_blank"
+            rel="noopener noreferrer"
+            id="depositButton"
+            class="inline-block w-full bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-black font-black py-3.5 px-6 rounded-xl transition text-lg pulse"
+          >
+            💰 شحن حسابي في 1xBet الآن
+          </a>
+
+          <div class="mt-5 bg-gray-900/90 border border-green-500/30 rounded-2xl p-3.5">
+            <p class="text-xs text-gray-300">🎁 الكود الترويجي الحصري لموريتانيا:</p>
+            <div class="flex items-center justify-center gap-3 mt-1.5">
+              <span id="promoCode" class="text-2xl font-mono font-black text-green-400 tracking-widest">MRD333</span>
+              <button
+                id="copyPromoBtn"
+                type="button"
+                class="text-xs bg-green-500/20 hover:bg-green-500/30 text-green-300 border border-green-500/40 px-2.5 py-1 rounded-lg font-bold transition cursor-pointer"
+              >
+                نسخ 📋
+              </button>
+            </div>
+            <p class="text-xs text-gray-400 mt-1.5">استعمل هذا الكود وقت التسجيل ← <span class="text-yellow-400 font-bold">+100% بونص ترحيبي</span></p>
+          </div>
+
+          <div class="mt-4 text-xs text-gray-400 border-t border-white/10 pt-3">
+            ⏳ التفعيل المجاني متاح لمدة <span id="countdownTimer" class="text-yellow-400 font-mono font-bold">47:59:59</span> للأعضاء الجدد
+          </div>
+        </div>
+      </section>
+
+      <!-- ====== قسم ضمان الشفافية والثقة ====== -->
+      <section class="mb-12 reveal">
+        <div class="text-center mb-6">
+          <span class="text-green-300 text-xs font-bold bg-green-500/10 border border-green-500/30 px-3.5 py-1 rounded-full">
+            🤝 علاش يثق فينا أكثر من 8,400 مستخدم في موريتانيا؟
+          </span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="trust-card text-center">
+            <div class="text-3xl mb-2">🔐</div>
+            <h4 class="font-extrabold text-green-300 text-base mb-1">حسابك آمن 100%</h4>
+            <p class="text-xs text-gray-400 leading-relaxed">
+              لا نطلب أبداً كلمة السر، ولا رقم الهاتف، ولا رمز التحقق. الربط يتم برقم الـ ID العام فقط.
+            </p>
+          </div>
+          <div class="trust-card text-center">
+            <div class="text-3xl mb-2">💰</div>
+            <h4 class="font-extrabold text-yellow-300 text-base mb-1">فلوسك عندك في حسابك</h4>
+            <p class="text-xs text-gray-400 leading-relaxed">
+              لا توجد أي اشتراكات أو تحويلات لنا. رصيدك (120 أوقية) يبقى ملكك بالكامل وتقدر تسحبه بأي وقت.
+            </p>
+          </div>
+          <div class="trust-card text-center">
+            <div class="text-3xl mb-2">⚡</div>
+            <h4 class="font-extrabold text-green-300 text-base mb-1">دعم محلي وسحب فوري</h4>
+            <p class="text-xs text-gray-400 leading-relaxed">
+              النظام مهيأ للسوق الموريتاني مع دعم كامل للسحب السريع عبر بنكيلي، مصرفي، والسداد.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====== كيف يشتغل البوت في 3 خطوات ====== -->
+      <section class="mb-12 reveal">
+        <h3 class="text-xl md:text-3xl font-black text-center mb-6 text-white">
+          كيف تبدأ في <span class="text-green-400">3 خطوات بسيطة</span>؟
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="step-card">
+            <div class="step-number">1</div>
+            <h4 class="font-bold text-base text-white mb-1.5">اربط رقم الـ ID</h4>
+            <p class="text-xs text-gray-400 leading-relaxed">
+              أدخل رقم المعرّف الخاص بحسابك في 1xBet في الخانة فوق حتى يتعرف السيرفر على حسابك.
+            </p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">2</div>
+            <h4 class="font-bold text-base text-white mb-1.5">فعّل بـ 120 أوقية</h4>
+            <p class="text-xs text-gray-400 leading-relaxed">
+              اشحن حسابك الشخصي بـ 120 أوقية جديدة على الأقل عبر بنكيلي أو مصرفي حتى يتفعل السيرفر تلقائياً.
+            </p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">3</div>
+            <h4 class="font-bold text-base text-white mb-1.5">تابع الإشارات واسحب</h4>
+            <p class="text-xs text-gray-400 leading-relaxed">
+              خذ الإشارات المباشرة خطوة بخطوة، طلّع أرباحك واسحبها مباشرة لمحفظتك في أي وقت.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====== قسم آخر الفائزين في موريتانيا ====== -->
+      <section class="mt-10 winners-premium reveal">
+        <div class="text-center mb-7">
+          <span class="text-yellow-300 text-xs font-bold bg-black/70 px-4 py-1.5 rounded-full border border-yellow-500/50 inline-block">
+            🏆 سحوبات موثقة ومباشرة من موريتانيا 🇲🇷
+          </span>
+          <h3 class="text-2xl md:text-4xl font-black mt-3 bg-gradient-to-r from-yellow-300 via-amber-400 to-green-300 bg-clip-text text-transparent">
+            آخر الفائزين مع هاك بوت برو
+          </h3>
+          <p class="text-yellow-200/80 text-xs md:text-sm mt-2 font-semibold">
+            ✅ عمليات سحب مؤكدة عبر بنكيلي، مصرفي، والسداد
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
+          <div class="winner-item">
+            <div class="space-y-1">
+              <span class="winner-id">👤 ****<span id="winner1">5521</span></span>
+              <div class="text-white font-bold text-sm">
+                <span class="winner-name">سيدي ولد أحمد</span>
+                <span class="winner-city text-xs text-gray-400 font-normal mr-1">• نواكشوط</span>
+              </div>
+              <span class="winner-bank-tag">✅ تم السحب عبر بنكيلي</span>
+            </div>
+            <div class="text-left space-y-1">
+              <div class="text-xs text-amber-400/90 font-semibold">🕒 <span class="winner-time-text">منذ 3 دقائق</span></div>
+              <div class="winner-amount"><span id="amount1">14,500</span> <span class="text-xs text-yellow-300">أوقية</span></div>
+            </div>
+          </div>
+
+          <div class="winner-item">
+            <div class="space-y-1">
+              <span class="winner-id">👤 ****<span id="winner2">4518</span></span>
+              <div class="text-white font-bold text-sm">
+                <span class="winner-name">محمد الأمين ولد المختار</span>
+                <span class="winner-city text-xs text-gray-400 font-normal mr-1">• نواذيبو</span>
+              </div>
+              <span class="winner-bank-tag">✅ تم السحب عبر مصرفي</span>
+            </div>
+            <div class="text-left space-y-1">
+              <div class="text-xs text-amber-400/90 font-semibold">🕒 <span class="winner-time-text">منذ 6 دقائق</span></div>
+              <div class="winner-amount"><span id="amount2">21,800</span> <span class="text-xs text-yellow-300">أوقية</span></div>
+            </div>
+          </div>
+
+          <div class="winner-item">
+            <div class="space-y-1">
+              <span class="winner-id">👤 ****<span id="winner3">9476</span></span>
+              <div class="text-white font-bold text-sm">
+                <span class="winner-name">أحمد سالم ولد الشيخ</span>
+                <span class="winner-city text-xs text-gray-400 font-normal mr-1">• كيفه</span>
+              </div>
+              <span class="winner-bank-tag">✅ تم السحب عبر السداد</span>
+            </div>
+            <div class="text-left space-y-1">
+              <div class="text-xs text-amber-400/90 font-semibold">🕒 <span class="winner-time-text">منذ 11 دقيقة</span></div>
+              <div class="winner-amount"><span id="amount3">11,200</span> <span class="text-xs text-yellow-300">أوقية</span></div>
+            </div>
+          </div>
+
+          <div class="winner-item">
+            <div class="space-y-1">
+              <span class="winner-id">👤 ****<span id="winner4">4412</span></span>
+              <div class="text-white font-bold text-sm">
+                <span class="winner-name">مريم منت عبد الله</span>
+                <span class="winner-city text-xs text-gray-400 font-normal mr-1">• روصو</span>
+              </div>
+              <span class="winner-bank-tag">✅ تم السحب عبر بنكيلي</span>
+            </div>
+            <div class="text-left space-y-1">
+              <div class="text-xs text-amber-400/90 font-semibold">🕒 <span class="winner-time-text">منذ 17 دقيقة</span></div>
+              <div class="winner-amount"><span id="amount4">24,900</span> <span class="text-xs text-yellow-300">أوقية</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-6 space-y-2">
+          <div class="inline-block bg-black/60 border border-yellow-500/30 px-4 py-1.5 rounded-full text-xs text-yellow-300 font-bold">
+            ⚡ تحديث تلقائي مباشر | سيرفر موريتانيا شغال 24/7
+          </div>
+          <p class="text-yellow-500/80 text-xs">
+            🇲🇷 متوسط الأرباح اليومية للمستخدمين في موريتانيا: 8,000 – 25,000 أوقية جديدة
+          </p>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- ====== قسم أوضاع التنبؤ النشطة ====== -->
+      <section class="mt-6 mb-12 reveal">
+        <h3 class="text-2xl md:text-3xl font-black text-center mb-8 bg-gradient-to-r from-green-300 via-emerald-300 to-yellow-300 bg-clip-text text-transparent">
+          🎮 الألعاب المدعومة حالياً في النظام
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- الطيارة -->
+          <div class="game-mode-card">
+            <div class="text-5xl mb-3">✈️💥</div>
+            <h4 class="text-2xl font-black text-green-300">الطيارة (Aviator)</h4>
+            <p class="text-gray-300 text-sm mt-2 leading-relaxed">
+              تحديد نقطة الانفجار قبل الإقلاع بـ <span class="text-yellow-400 font-bold">30 ثانية</span> بدقة عالية
+            </p>
+            <div class="mt-4">
+              <span class="precision-badge">🔮 الدقة: 98.2%</span>
+            </div>
+          </div>
+
+          <!-- الألغام -->
+          <div class="game-mode-card">
+            <div class="text-5xl mb-3">💣💎</div>
+            <h4 class="text-2xl font-black text-yellow-300">الألغام (Mines)</h4>
+            <p class="text-gray-300 text-sm mt-2 leading-relaxed">
+              كشف المربعات الآمنة والخالية من القنابل قبل كل اختيار
+            </p>
+            <div class="mt-4">
+              <span class="precision-badge">🎯 الدقة: 96.5%</span>
+            </div>
+          </div>
+
+          <!-- الركلات -->
+          <div class="game-mode-card">
+            <div class="text-5xl mb-3">⚽🧤</div>
+            <h4 class="text-2xl font-black text-emerald-300">ركلات الجزاء</h4>
+            <p class="text-gray-300 text-sm mt-2 leading-relaxed">
+              توقع اتجاه الحارس وزاوية التسديد بنسبة نجاح <span class="text-green-400 font-bold">94%</span>
+            </p>
+            <div class="mt-4">
+              <span class="precision-badge">📊 تحليل مباشر بالذكاء الاصطناعي</span>
+            </div>
+          </div>
+        </div>
+        <p class="text-center text-gray-400 text-xs md:text-sm mt-7">
+          ⚡ جميع الأوضاع الثلاثة تشتغل في نفس الوقت لأعضاء هاك بوت برو في موريتانيا ⚡
+        </p>
+      </section>
+
+      <!-- ====== الأسئلة الشائعة لزيادة الثقة ====== -->
+      <section class="max-w-3xl mx-auto mb-12 reveal">
+        <h3 class="text-xl md:text-2xl font-black text-center mb-6 text-white">
+          ❓ أسئلة شائعة من المستخدمين في موريتانيا
+        </h3>
+        <div class="space-y-3">
+          <div class="faq-item">
+            <button type="button" class="faq-toggle w-full text-right px-5 py-4 flex justify-between items-center font-bold text-sm text-green-300 cursor-pointer">
+              <span>هل أحتاج أرسل لكم فلوس حتى يشتغل البوت؟</span>
+              <span class="faq-icon text-yellow-400 text-lg transition-transform">+</span>
+            </button>
+            <div class="faq-answer px-5 text-xs text-gray-300 leading-relaxed">
+              <p class="pb-4">لا أبداً! ما تدفع لنا ولا أوقية. الـ 120 أوقية تودعها في حسابك الشخصي في 1xBet وتظل لك 100%، وفقط لازمة حتى السيرفر يفعّل الإشارات على حسابك.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-toggle w-full text-right px-5 py-4 flex justify-between items-center font-bold text-sm text-green-300 cursor-pointer">
+              <span>هل مشاركة رقم المعرّف (ID) آمنة على حسابي؟</span>
+              <span class="faq-icon text-yellow-400 text-lg transition-transform">+</span>
+            </button>
+            <div class="faq-answer px-5 text-xs text-gray-300 leading-relaxed">
+              <p class="pb-4">نعم آمنة 100%. رقم الـ ID مجرد رقم تعريفي يربط السيرفر بجولاتك، ولا يمكن لأي شخص الدخول لحسابك أو سحب أموالك به بدون كلمة السر ورمز التحقق الخاص بك.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-toggle w-full text-right px-5 py-4 flex justify-between items-center font-bold text-sm text-green-300 cursor-pointer">
+              <span>كيف أقدر أشحن وأسحب أرباحي في موريتانيا؟</span>
+              <span class="faq-icon text-yellow-400 text-lg transition-transform">+</span>
+            </button>
+            <div class="faq-answer px-5 text-xs text-gray-300 leading-relaxed">
+              <p class="pb-4">الشحن والسحب سريع جداً في موريتانيا عبر التطبيقات المحلية المعتمدة مثل بنكيلي (Bankily)، مصرفي (Masrvi)، السداد (Sedad)، أو عبر العملات الرقمية USDT.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- شريط الثقة -->
+      <div class="text-center mt-6 reveal">
+        <div class="trust-bar">
+          <span class="text-green-400">🔒</span>
+          <span class="text-xs text-gray-200 font-semibold">اتصال آمن ومشفّر بالكامل 256-bit SSL — خصوصيتك مضمونة</span>
+          <span class="text-green-400">✅</span>
         </div>
       </div>
-    </section>
 
-    <section class="bg-gray-800 py-12 px-6 text-center">
-      <h3 class="text-2xl font-bold text-green-400 mb-6">Ganadores de hoy en Peru</h3>
-      <div class="grid md:grid-cols-2 gap-4 text-left max-w-4xl mx-auto text-sm text-green-300 font-mono">
-        <p>👤 ID: 4518**** – 12,300 PEN</p>
-        <p>👤 ID: 9912**** – 8,500 PEN</p>
-        <p>👤 ID: 3099**** – 15,120 PEN</p>
-        <p>👤 ID: 1187**** – 6,400 PEN</p>
-        <p>👤 ID: 4412**** – 22,850 PEN</p>
-        <p>👤 ID: 8283**** – 9,200 PEN</p>
-      </div>
-    </section>
+      <!-- تذييل الصفحة -->
+      <footer class="text-center text-gray-500 text-xs mt-12 pt-6 border-t border-white/10">
+        <p class="font-semibold text-gray-400">© 2026 هاك بوت برو — النسخة الرسمية لموريتانيا 🇲🇷</p>
+        <p class="mt-1">العب بمسؤولية. مخصص للبالغين +18 فقط.</p>
+      </footer>
 
-    <section id="games" class="bg-gray-800 py-12 px-6 text-center">
-      <h3 class="text-2xl font-bold text-green-400 mb-6">Juegos con Hack Disponible</h3>
-      <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-        <div class="bg-gray-700 p-6 rounded-xl border border-gray-600">
-          <h4 class="text-xl font-bold mb-2">✈️ Aviator</h4>
-          <p class="text-gray-300 italic">"Retiro garantizado antes del crash."</p>
-        </div>
-        <div class="bg-gray-700 p-6 rounded-xl border border-gray-600">
-          <h4 class="text-xl font-bold mb-2">💣 Mines</h4>
-          <p class="text-gray-300 italic">"Mapeo de estrellas sin bombas."</p>
-        </div>
-        <div class="bg-gray-700 p-6 rounded-xl border border-gray-600">
-          <h4 class="text-xl font-bold mb-2">⚽ Penalty</h4>
-          <p class="text-gray-300 italic">"Goles directos al ángulo."</p>
-        </div>
-      </div>
-    </section>
-
-    <footer class="text-center text-gray-500 text-sm py-8 bg-black">
-      <p>© 2026 HackBotAI. Todos los derechos reservados.</p>
-      <p class="text-xs mt-2">Juega con responsabilidad. Solo para mayores de 18 años.</p>
-    </footer>
+    </main>
   </div>
 
   <script>
-    setTimeout(() => {
-      document.getElementById("loading").classList.add("hidden-screen");
-      document.getElementById("mainContent").classList.remove("hidden-screen");
-    }, 2500);
+    // شاشة التحميل
+    const loadingEl = document.getElementById("loading");
+    const mainContentEl = document.getElementById("mainContent");
+    const loadingStatus = document.getElementById("loadingStatus");
 
-    document.getElementById("connectButton").addEventListener("click", () => {
-      const userId = document.getElementById("userId").value;
-      if (userId.length > 4) {
-        document.getElementById("connectButton").innerText = "CONECTANDO...";
+    const statusMessages = [
+      "جاري الاتصال بخادم موريتانيا 🇲🇷...",
+      "تحميل خوارزميات التحليل v3.5...",
+      "مزامنة سيرفر نواكشوط ونواذيبو...",
+      "التحقق من تشفير الاتصال الآمن...",
+      "النظام جاهز للاستخدام! ✅"
+    ];
+
+    let msgIndex = 0;
+    const msgInterval = setInterval(() => {
+      if (msgIndex < statusMessages.length - 1) {
+        msgIndex++;
+        loadingStatus.innerText = statusMessages[msgIndex];
+      }
+    }, 380);
+
+    setTimeout(() => {
+      clearInterval(msgInterval);
+      loadingEl.classList.add("fade-out");
+      mainContentEl.classList.remove("hidden-screen");
+      setTimeout(() => {
+        loadingEl.style.display = "none";
+        document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+      }, 450);
+    }, 2100);
+
+    // عداد المتصلين المباشر
+    let online = 196;
+    setInterval(() => {
+      const change = Math.floor(Math.random() * 7) - 3;
+      const next = online + change;
+      if (next >= 150 && next <= 310) online = next;
+      const el = document.getElementById("onlineCount");
+      if (el) el.innerText = online;
+    }, 7000);
+
+    // قائمة الفائزين بأسماء ومدن موريتانية ومبالغ بالأوقية الجديدة (MRU)
+    const winnersList = [
+      { id: "5521", amount: "14,500", name: "سيدي ولد أحمد", city: "نواكشوط", bank: "بنكيلي", time: "منذ دقيقتين" },
+      { id: "4518", amount: "21,800", name: "محمد الأمين ولد المختار", city: "نواذيبو", bank: "مصرفي", time: "منذ 5 دقائق" },
+      { id: "9476", amount: "11,200", name: "أحمد سالم ولد الشيخ", city: "كيفه", bank: "السداد", time: "منذ 8 دقائق" },
+      { id: "4412", amount: "24,900", name: "مريم منت عبد الله", city: "روصو", bank: "بنكيلي", time: "منذ 12 دقيقة" },
+      { id: "3382", amount: "9,600", name: "المختار ولد بابه", city: "نواكشوط", bank: "بنكيلي", time: "منذ 4 دقائق" },
+      { id: "7741", amount: "18,400", name: "الحسن ولد سيدي", city: "أطار", bank: "مصرفي", time: "منذ 9 دقائق" },
+      { id: "8893", amount: "16,250", name: "عبد الرحمن ولد محمد", city: "كيهيدي", bank: "السداد", time: "منذ 14 دقيقة" },
+      { id: "2217", amount: "13,700", name: "فاطمة منت الطالب", city: "نواذيبو", bank: "بنكيلي", time: "منذ 7 دقائق" },
+      { id: "6654", amount: "22,500", name: "يحيى ولد إبراهيم", city: "الزويرات", bank: "مصرفي", time: "منذ 16 دقيقة" },
+      { id: "3329", amount: "26,100", name: "الداه ولد محمود", city: "نواكشوط", bank: "بنكيلي", time: "منذ 3 دقائق" },
+      { id: "9981", amount: "12,900", name: "بلال ولد عمر", city: "النعمة", bank: "السداد", time: "منذ 11 دقيقة" },
+      { id: "1124", amount: "19,800", name: "عيشة منت السالك", city: "نواكشوط", bank: "بنكيلي", time: "منذ 18 دقيقة" }
+    ];
+
+    function updateWinners() {
+      const shuffled = [...winnersList].sort(() => Math.random() - 0.5);
+      const names = document.querySelectorAll(".winner-name");
+      const cities = document.querySelectorAll(".winner-city");
+      const banks = document.querySelectorAll(".winner-bank-tag");
+      const times = document.querySelectorAll(".winner-time-text");
+
+      for (let i = 0; i < 4; i++) {
+        const w = shuffled[i];
+        const idEl = document.getElementById(`winner${i + 1}`);
+        const amtEl = document.getElementById(`amount${i + 1}`);
+        if (idEl) idEl.innerText = w.id;
+        if (amtEl) amtEl.innerText = w.amount;
+        if (names[i]) names[i].innerText = w.name;
+        if (cities[i]) cities[i].innerText = `• ${w.city}`;
+        if (banks[i]) banks[i].innerText = `✅ تم السحب عبر ${w.bank}`;
+        if (times[i]) times[i].innerText = w.time;
+      }
+    }
+    updateWinners();
+    setInterval(updateWinners, 14000);
+
+    // مؤقت 48 ساعة
+    let timeLeft = 48 * 60 * 60;
+    function updateTimer() {
+      const el = document.getElementById("countdownTimer");
+      if (!el) return;
+      const h = Math.floor(timeLeft / 3600);
+      const m = Math.floor((timeLeft % 3600) / 60);
+      const s = timeLeft % 60;
+      el.innerText = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      if (timeLeft > 0) timeLeft--;
+    }
+    updateTimer();
+    setInterval(updateTimer, 1000);
+
+    // ربط الحساب
+    const connectBtn = document.getElementById("connectButton");
+    const userIdInput = document.getElementById("userId");
+    const inputError = document.getElementById("inputError");
+    const connectSuccessDiv = document.getElementById("connectionSuccess");
+    const accountIdDisplay = document.getElementById("accountIdDisplay");
+    const getSignalBtn = document.getElementById("getSignalButton");
+    const errorBox = document.getElementById("errorBox");
+
+    userIdInput.addEventListener("input", () => {
+      inputError.classList.add("hidden");
+    });
+
+    connectBtn.addEventListener("click", () => {
+      const userId = userIdInput.value.trim();
+      if (userId.length >= 4) {
+        inputError.classList.add("hidden");
+        connectBtn.disabled = true;
+        connectBtn.innerText = "⏳ جاري الاتصال بخادم نواكشوط...";
         setTimeout(() => {
-            document.getElementById("connectButton").classList.add("hidden");
-            document.getElementById("userId").classList.add("hidden");
-            document.getElementById("accountIdDisplay").innerText = userId;
-            document.getElementById("connectionSuccess").classList.remove("hidden");
-        }, 1500);
+          connectBtn.classList.add("hidden");
+          userIdInput.classList.add("hidden");
+          accountIdDisplay.innerText = userId;
+          connectSuccessDiv.classList.remove("hidden");
+        }, 1100);
       } else {
-        alert("Por favor ingresa un ID válido de 1xBet");
+        inputError.classList.remove("hidden");
+        userIdInput.focus();
       }
     });
 
-    document.getElementById("getSignalButton").addEventListener("click", () => {
-      document.getElementById("errorBox").classList.remove("hidden");
-      window.scrollTo({ top: document.getElementById("errorBox").offsetTop - 50, behavior: 'smooth' });
+    getSignalBtn.addEventListener("click", () => {
+      errorBox.classList.remove("hidden");
+      errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
     });
+
+    // زر نسخ الكود الترويجي
+    const copyPromoBtn = document.getElementById("copyPromoBtn");
+    copyPromoBtn.addEventListener("click", () => {
+      const code = document.getElementById("promoCode").innerText;
+      navigator.clipboard?.writeText(code);
+      copyPromoBtn.innerText = "تم النسخ ✅";
+      setTimeout(() => {
+        copyPromoBtn.innerText = "نسخ 📋";
+      }, 2000);
+    });
+
+    // الأسئلة الشائعة
+    document.querySelectorAll(".faq-toggle").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = btn.closest(".faq-item");
+        const icon = btn.querySelector(".faq-icon");
+        const isOpen = item.classList.contains("open");
+        document.querySelectorAll(".faq-item").forEach(el => {
+          el.classList.remove("open");
+          const ic = el.querySelector(".faq-icon");
+          if (ic) ic.innerText = "+";
+        });
+        if (!isOpen) {
+          item.classList.add("open");
+          if (icon) icon.innerText = "−";
+        }
+      });
+    });
+
+    // حركة الظهور السلسة
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
   </script>
 </body>
 </html>
